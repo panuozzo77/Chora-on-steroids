@@ -16,6 +16,7 @@
     <string name="No_Providers_Splash">Du hast noch keinen Medienanbieter hinzugefügt. Füge jetzt einen hinzu, um Musik zu hören!</string>
     <string name="No_Providers_Done">Fertig! Du kannst jetzt anfangen, Musik zu hören!</string>
     <string name="Source_Local">Lokaler Ordner</string>
+    <string name="Source_Trending">Trending</string>
     <!-- Local -->
     <string name="Label_Local_Directory">Verzeichnis:</string>
     <!-- Navidrome -->

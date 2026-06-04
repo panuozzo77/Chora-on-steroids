@@ -16,6 +16,7 @@
     <string name="No_Providers_Splash">Non hai aggiunto nessun media provider. Aggiungine uno ora per iniziare ad ascoltare!</string>
     <string name="No_Providers_Done">Tutto fatto! Ora puoi iniziare ad ascoltare a della buona musica!</string>
     <string name="Source_Local">Cartella Locale</string>
+    <string name="Source_Trending">Trending</string>
     <!-- Local -->
     <string name="Label_Local_Directory">Percorso:</string>
     <!-- Navidrome -->

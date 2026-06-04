@@ -37,10 +37,6 @@ class SongRepository @Inject constructor(
                 navidromeDataSource.getNavidromeSongs(query, songCount, songOffset, ignoreCachedResponse)
             })
 
-        if (trendingDataSource.isTrendingEnabled())
-            if (query.isNullOrEmpty() && songOffset == 0)
-                deferredSongs.add(async { trendingDataSource.getTrendingSongs(songCount) })
-
         deferredSongs.awaitAll().flatten()
     }
 

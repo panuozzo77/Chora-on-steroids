@@ -100,13 +100,18 @@ fun SongsHorizontalColumn(
         state = listState,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        // Group songs by their source (Local or Navidrome)
+        // Group songs by their source (Local, Navidrome, or Trending)
         val groupedSongs = songList.groupBy { song ->
-            if (song.mediaMetadata.extras?.getString("navidromeID")!!.startsWith("Local_")) "Local" else "Navidrome"
+            val navidromeID = song.mediaMetadata.extras?.getString("navidromeID") ?: ""
+            when {
+                navidromeID.startsWith("Local_") -> "Local"
+                navidromeID.startsWith("Trending_") -> "Trending"
+                else -> "Navidrome"
+            }
         }
 
         groupedSongs.forEach { (groupName, songsInGroup) ->
-            if (showDividers && groupedSongs.size > 1) {
+            if (showDividers && (groupedSongs.size > 1 || isSearch == true)) {
                 item {
                     HorizontalDivider(
                         modifier = Modifier
@@ -119,6 +124,7 @@ fun SongsHorizontalColumn(
                         text = when (groupName) {
                             "Navidrome" -> stringResource(R.string.Source_Navidrome)
                             "Local" -> stringResource(R.string.Source_Local)
+                            "Trending" -> stringResource(R.string.Source_Trending)
                             else -> ""
                         },
                         style = MaterialTheme.typography.bodyMedium,
@@ -158,9 +164,14 @@ fun AlbumGrid(
 
     val showDividers by AppearanceSettingsManager(LocalContext.current).showProviderDividersFlow.collectAsStateWithLifecycle(true)
 
-    // Group songs by their source (Local or Navidrome)
+    // Group songs by their source (Local, Navidrome, or Trending)
     val groupedAlbums = albums.groupBy { song ->
-        if (song.mediaMetadata.extras?.getString("navidromeID")!!.startsWith("Local_")) "Local" else "Navidrome"
+        val navidromeID = song.mediaMetadata.extras?.getString("navidromeID") ?: ""
+        when {
+            navidromeID.startsWith("Local_") -> "Local"
+            navidromeID.startsWith("Trending_") -> "Trending"
+            else -> "Navidrome"
+        }
     }
 
     if (NavidromeManager.checkActiveServers() && isSearch == false) {
@@ -191,7 +202,7 @@ fun AlbumGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(12.dp)
     ) {
-        if (showDividers && groupedAlbums.size > 1) {
+        if (showDividers && (groupedAlbums.size > 1 || isSearch == true)) {
             groupedAlbums.forEach { (groupName, albumsInGroup) ->
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column (Modifier.padding(start = 12.dp)) {
@@ -205,6 +216,7 @@ fun AlbumGrid(
                             text = when (groupName) {
                                 "Navidrome" -> stringResource(R.string.Source_Navidrome)
                                 "Local" -> stringResource(R.string.Source_Local)
+                                "Trending" -> stringResource(R.string.Source_Trending)
                                 else -> ""
                             },
                             style = MaterialTheme.typography.bodyMedium,
@@ -275,9 +287,14 @@ fun AlbumGrid(
 
     val showDividers by AppearanceSettingsManager(LocalContext.current).showProviderDividersFlow.collectAsStateWithLifecycle(true)
 
-    // Group songs by their source (Local or Navidrome)
+    // Group songs by their source (Local, Navidrome, or Trending)
     val groupedAlbums = albums.groupBy { song ->
-        if (song.mediaMetadata.extras?.getString("navidromeID")!!.startsWith("Local_")) "Local" else "Navidrome"
+        val navidromeID = song.mediaMetadata.extras?.getString("navidromeID") ?: ""
+        when {
+            navidromeID.startsWith("Local_") -> "Local"
+            navidromeID.startsWith("Trending_") -> "Trending"
+            else -> "Navidrome"
+        }
     }
 
     LazyVerticalGrid(
@@ -304,6 +321,7 @@ fun AlbumGrid(
                             text = when (groupName) {
                                 "Navidrome" -> stringResource(R.string.Source_Navidrome)
                                 "Local" -> stringResource(R.string.Source_Local)
+                                "Trending" -> stringResource(R.string.Source_Trending)
                                 else -> ""
                             },
                             style = MaterialTheme.typography.bodyMedium,

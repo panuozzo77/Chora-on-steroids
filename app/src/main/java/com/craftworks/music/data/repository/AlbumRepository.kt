@@ -34,7 +34,7 @@ class AlbumRepository @Inject constructor(
             if (offset == 0)
                 deferredAlbums.add(async { localDataSource.getLocalAlbums(sort) })
 
-        if (trendingDataSource.isTrendingEnabled())
+        if (trendingDataSource.isTrendingEnabled() && sort == "frequent")
             if (offset == 0)
                 deferredAlbums.add(async { trendingDataSource.getTrendingAlbums(size ?: 100) })
 

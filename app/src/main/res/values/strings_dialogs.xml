@@ -19,6 +19,7 @@
         <string name="No_Providers_Done">All done! You can now start listening to some tunes!</string>
         <string name="Source_Navidrome" translatable="false">Navidrome</string>
         <string name="Source_Local">Local Folder</string>
+        <string name="Source_Trending">Trending</string>
         <!-- Local -->
             <string name="Label_Local_Directory">Directory:</string>
         <!-- Navidrome -->
