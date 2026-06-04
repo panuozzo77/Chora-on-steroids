@@ -3,6 +3,7 @@ package com.craftworks.music.data.repository
 import androidx.media3.common.MediaItem
 import com.craftworks.music.data.datasource.local.LocalDataSource
 import com.craftworks.music.data.datasource.navidrome.NavidromeDataSource
+import com.craftworks.music.data.datasource.trending.TrendingDataSource
 import com.craftworks.music.managers.LocalProviderManager
 import com.craftworks.music.managers.NavidromeManager
 import kotlinx.coroutines.Deferred
@@ -15,7 +16,8 @@ import javax.inject.Singleton
 @Singleton
 class AlbumRepository @Inject constructor(
     private val localDataSource: LocalDataSource,
-    private val navidromeDataSource: NavidromeDataSource
+    private val navidromeDataSource: NavidromeDataSource,
+    private val trendingDataSource: TrendingDataSource
 ) {
     suspend fun getAlbums(
         sort: String? = "alphabeticalByName",
@@ -32,6 +34,9 @@ class AlbumRepository @Inject constructor(
             if (offset == 0)
                 deferredAlbums.add(async { localDataSource.getLocalAlbums(sort) })
 
+        if (trendingDataSource.isTrendingEnabled())
+            if (offset == 0)
+                deferredAlbums.add(async { trendingDataSource.getTrendingAlbums(size ?: 100) })
 
         deferredAlbums.awaitAll().flatten()
     }
@@ -39,6 +44,8 @@ class AlbumRepository @Inject constructor(
     suspend fun getAlbum(albumId: String, ignoreCachedResponse: Boolean = false): List<MediaItem>? = coroutineScope {
         if (albumId.startsWith("Local_"))
             localDataSource.getLocalAlbum(albumId)
+        else if (albumId.startsWith("Trending_"))
+            trendingDataSource.getTrendingAlbum(albumId)
         else
             navidromeDataSource.getNavidromeAlbum(albumId, ignoreCachedResponse)
 
@@ -52,6 +59,9 @@ class AlbumRepository @Inject constructor(
 
         if (NavidromeManager.checkActiveServers())
             deferredAlbums.add(async { navidromeDataSource.searchNavidromeAlbums(query) })
+
+        if (trendingDataSource.isTrendingEnabled())
+            deferredAlbums.add(async { trendingDataSource.searchTrendingAlbums(query) })
 
         deferredAlbums.awaitAll().flatten()
     }

@@ -273,3 +273,25 @@ fun NetEaseProviderCard() {
         },
     )
 }
+
+@Preview
+@Composable
+fun TrendingProviderCard() {
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val trendingEnabled by MediaProviderSettingsManager(context).trendingEnabledFlow.collectAsStateWithLifecycle(true)
+
+    ProviderItem(
+        icon = R.drawable.s_m_media_providers,
+        title = "Trending",
+        subtitle = "Deezer Charts",
+        enabled = trendingEnabled,
+        onClick = {
+            coroutineScope.launch {
+                val nextState = !trendingEnabled
+                MediaProviderSettingsManager(context).setUseTrending(nextState)
+                DataRefreshManager.notifyDataSourcesChanged()
+            }
+        }
+    )
+}

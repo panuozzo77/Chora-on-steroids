@@ -5,6 +5,8 @@ import com.craftworks.music.data.datasource.local.LocalDataSource
 import com.craftworks.music.data.datasource.lrclib.LrclibDataSource
 import com.craftworks.music.data.datasource.navidrome.NavidromeDataSource
 import com.craftworks.music.data.datasource.netease.NeteaseDataSource
+import com.craftworks.music.data.datasource.trending.TrendingDataSource
+import com.craftworks.music.providers.trending.TrendingProvider
 import com.craftworks.music.managers.settings.AppearanceSettingsManager
 import com.craftworks.music.managers.settings.LocalDataSettingsManager
 import com.craftworks.music.managers.settings.MediaProviderSettingsManager
@@ -51,5 +53,20 @@ object DataSourceModule {
         @ApplicationContext context: Context
     ): NeteaseDataSource {
         return NeteaseDataSource(context)
+    }
+
+    @Singleton
+    @Provides
+    fun provideTrendingDataSource(
+        trendingProvider: TrendingProvider,
+        mediaProviderSettingsManager: MediaProviderSettingsManager
+    ): TrendingDataSource {
+        return TrendingDataSource(trendingProvider, mediaProviderSettingsManager)
+    }
+
+    @Singleton
+    @Provides
+    fun provideTrendingProvider(): TrendingProvider {
+        return TrendingProvider()
     }
 }

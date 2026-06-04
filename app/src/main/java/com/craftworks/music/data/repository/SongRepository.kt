@@ -3,6 +3,7 @@ package com.craftworks.music.data.repository
 import androidx.media3.common.MediaItem
 import com.craftworks.music.data.datasource.local.LocalDataSource
 import com.craftworks.music.data.datasource.navidrome.NavidromeDataSource
+import com.craftworks.music.data.datasource.trending.TrendingDataSource
 import com.craftworks.music.managers.LocalProviderManager
 import com.craftworks.music.managers.NavidromeManager
 import kotlinx.coroutines.Deferred
@@ -15,7 +16,8 @@ import javax.inject.Singleton
 @Singleton
 class SongRepository @Inject constructor(
     private val localDataSource: LocalDataSource,
-    private val navidromeDataSource: NavidromeDataSource
+    private val navidromeDataSource: NavidromeDataSource,
+    private val trendingDataSource: TrendingDataSource
 ) {
 
     suspend fun getSongs(
@@ -35,12 +37,18 @@ class SongRepository @Inject constructor(
                 navidromeDataSource.getNavidromeSongs(query, songCount, songOffset, ignoreCachedResponse)
             })
 
+        if (trendingDataSource.isTrendingEnabled())
+            if (query.isNullOrEmpty() && songOffset == 0)
+                deferredSongs.add(async { trendingDataSource.getTrendingSongs(songCount) })
+
         deferredSongs.awaitAll().flatten()
     }
 
     suspend fun getSong(songId: String, ignoreCachedResponse: Boolean = false): MediaItem? = coroutineScope {
         if (songId.startsWith("Local_"))
             localDataSource.getLocalSong(songId)
+        else if (songId.startsWith("Trending_"))
+            trendingDataSource.getTrendingSong(songId)
         else
             navidromeDataSource.getNavidromeSong(songId, ignoreCachedResponse)
     }
@@ -54,11 +62,14 @@ class SongRepository @Inject constructor(
         if (NavidromeManager.checkActiveServers())
             deferredSongs.add(async { navidromeDataSource.getNavidromeSongs(query, ignoreCachedResponse = ignoreCachedResponse) })
 
+        if (trendingDataSource.isTrendingEnabled())
+            deferredSongs.add(async { trendingDataSource.searchTrendingSongs(query) })
+
         deferredSongs.awaitAll().flatten()
     }
 
     suspend fun scrobbleSong(songId: String, submission: Boolean) {
-        if (songId.startsWith("Local_"))
+        if (songId.startsWith("Local_") || songId.startsWith("Trending_"))
             return
 
         navidromeDataSource.scrobbleSong(songId, submission)

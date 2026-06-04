@@ -21,6 +21,7 @@ class MediaProviderSettingsManager @Inject constructor(
         private val LRCLIB_ENDPOINT = stringPreferencesKey("lrclib_endpoint")
         private val LRCLIB_LYRICS = booleanPreferencesKey("lrclib_lyrics_enabled")
         private val NETEASE_LYRICS = booleanPreferencesKey("netease_lyrics_enabled")
+        private val TRENDING_PROVIDER = booleanPreferencesKey("trending_provider_enabled")
     }
 
     val lrcLibEndpointFlow: Flow<String> = context.dataStore.data.map {
@@ -55,6 +56,18 @@ class MediaProviderSettingsManager @Inject constructor(
         withContext(NonCancellable) {
             context.dataStore.edit { preferences ->
                 preferences[NETEASE_LYRICS] = useNetEase
+            }
+        }
+    }
+
+    val trendingEnabledFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[TRENDING_PROVIDER] ?: true
+    }
+
+    suspend fun setUseTrending(useTrending: Boolean) {
+        withContext(NonCancellable) {
+            context.dataStore.edit { preferences ->
+                preferences[TRENDING_PROVIDER] = useTrending
             }
         }
     }

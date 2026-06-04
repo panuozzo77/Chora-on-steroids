@@ -51,6 +51,7 @@ import com.craftworks.music.managers.settings.AppearanceSettingsManager
 import com.craftworks.music.managers.settings.MediaProviderSettingsManager
 import com.craftworks.music.ui.elements.dialogs.EditLrcLibUrlDialog
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 
 @Preview
 @Composable
@@ -327,6 +328,60 @@ fun NetEaseProviderCard(
                 LyricsState.useNetEase = it
                 runBlocking {
                     MediaProviderSettingsManager(context).setUseNetEase(it)
+                }
+            }
+        )
+
+        Spacer(Modifier.width(12.dp))
+    }
+}
+
+@Preview
+@Composable
+fun TrendingProviderCard(
+    context: Context = LocalContext.current
+){
+    val scope = rememberCoroutineScope()
+    val mediaProviderSettingsManager = remember { MediaProviderSettingsManager(context) }
+    val trendingEnabled by mediaProviderSettingsManager.trendingEnabledFlow.collectAsStateWithLifecycle(true)
+
+    Row(modifier = Modifier
+        .padding(bottom = 12.dp)
+        .clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surfaceBright)
+        .selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Provider Icon
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.s_m_media_providers),
+            tint = MaterialTheme.colorScheme.primary,
+            contentDescription = "Trending Icon",
+            modifier = Modifier
+                .padding(start = 20.dp, end = 16.dp)
+                .size(32.dp)
+        )
+        // Provider Name
+        Column(modifier = Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(
+                text = "Trending",
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = "Deezer Charts",
+                color = MaterialTheme.colorScheme.onBackground.copy(0.75f),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
+        // Enabled Checkbox
+        Checkbox(
+            checked = trendingEnabled,
+            onCheckedChange = {
+                scope.launch {
+                    mediaProviderSettingsManager.setUseTrending(it)
+                    com.craftworks.music.managers.DataRefreshManager.notifyDataSourcesChanged()
                 }
             }
         )

@@ -40,6 +40,7 @@ import com.craftworks.music.ui.elements.tv.LocalProviderCard
 import com.craftworks.music.ui.elements.tv.LrcLibProviderCard
 import com.craftworks.music.ui.elements.tv.NavidromeProviderCard
 import com.craftworks.music.ui.elements.tv.NetEaseProviderCard
+import com.craftworks.music.ui.elements.tv.TrendingProviderCard
 
 @Composable
 fun TvS_ProviderScreen() {
@@ -49,7 +50,7 @@ fun TvS_ProviderScreen() {
     val navidromeServers by NavidromeManager.allServers.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Navidrome", "Folders", "Lyrics")
+    val tabs = listOf("Navidrome", "Folders", "Trending", "Lyrics")
 
     var showNavidromeServerDialog by remember { mutableStateOf(false) }
     var showLocalFolderDialog by remember { mutableStateOf(false) }
@@ -130,6 +131,13 @@ fun TvS_ProviderScreen() {
             }
 
             2 -> Column(
+                modifier = Modifier.padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TrendingProviderCard()
+            }
+
+            3 -> Column(
                 modifier = Modifier.padding(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
