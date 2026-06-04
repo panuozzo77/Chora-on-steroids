@@ -357,11 +357,13 @@ fun NowPlayingPortrait(
                                             append(" · ")
                                             append(metadata?.extras?.getLong("bitrate") ?: "")
                                             append(" · ")
+                                            val navidromeID = metadata?.extras?.getString("navidromeID") ?: ""
                                             append(
-                                                if (metadata?.extras?.getString("navidromeID")
-                                                        ?.startsWith("Local_") == true
-                                                ) stringResource(R.string.Source_Local)
-                                                else stringResource(R.string.Source_Navidrome)
+                                                when {
+                                                    navidromeID.startsWith("Local_") -> stringResource(R.string.Source_Local)
+                                                    navidromeID.startsWith("Trending_") -> stringResource(R.string.Source_Trending)
+                                                    else -> stringResource(R.string.Source_Navidrome)
+                                                }
                                             )
                                         },
                                         style = MaterialTheme.typography.labelSmall,
