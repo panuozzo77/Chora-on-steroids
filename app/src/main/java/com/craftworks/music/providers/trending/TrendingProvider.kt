@@ -41,7 +41,8 @@ data class DeezerTrack(
     val duration: Int,
     val preview: String? = "",
     val artist: DeezerArtist,
-    val album: DeezerAlbumShort? = null
+    val album: DeezerAlbumShort? = null,
+    @SerialName("track_position") val trackPosition: Int? = 0
 )
 
 @Serializable
@@ -54,7 +55,8 @@ data class DeezerArtist(
 data class DeezerAlbumShort(
     val id: Long,
     val title: String,
-    @SerialName("cover_medium") val coverMedium: String? = ""
+    @SerialName("cover_medium") val coverMedium: String? = "",
+    val cover: String? = ""
 )
 
 @Serializable
@@ -62,6 +64,7 @@ data class DeezerAlbum(
     val id: Long,
     val title: String,
     @SerialName("cover_medium") val coverMedium: String? = "",
+    val cover: String? = "",
     val artist: DeezerArtist
 )
 
@@ -70,6 +73,7 @@ data class DeezerAlbumDetails(
     val id: Long,
     val title: String,
     @SerialName("cover_medium") val coverMedium: String? = "",
+    val cover: String? = "",
     @SerialName("release_date") val releaseDate: String? = "",
     val artist: DeezerArtist,
     @SerialName("nb_tracks") val nbTracks: Int? = 0,
@@ -146,10 +150,12 @@ class TrendingProvider @Inject constructor() {
             val tracksList = jsonConfig.decodeFromString<DeezerTrackListData>(tracksResponseText)
 
             val albumMediaItem = albumDetails.toMediaItem()
+            val year = albumDetails.releaseDate?.split("-")?.firstOrNull()?.toIntOrNull() ?: 0
             val trackMediaItems = tracksList.data.map {
                 it.toMediaItem(
                     overrideAlbumTitle = albumDetails.title,
-                    overrideCoverMedium = albumDetails.coverMedium
+                    overrideCoverMedium = albumDetails.coverMedium ?: albumDetails.cover,
+                    overrideYear = year
                 )
             }
 
@@ -165,7 +171,10 @@ class TrendingProvider @Inject constructor() {
             val cleanId = songId.removePrefix("Trending_")
             val responseText = client.get("$baseUrl/track/$cleanId").bodyAsText()
             val track = jsonConfig.decodeFromString<DeezerTrack>(responseText)
-            track.toMediaItem()
+            track.toMediaItem(
+                overrideAlbumTitle = track.album?.title,
+                overrideCoverMedium = track.album?.coverMedium ?: track.album?.cover
+            )
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -174,11 +183,12 @@ class TrendingProvider @Inject constructor() {
 
     private fun DeezerTrack.toMediaItem(
         overrideAlbumTitle: String? = null,
-        overrideCoverMedium: String? = null
+        overrideCoverMedium: String? = null,
+        overrideYear: Int? = 0
     ): MediaItem {
         val trendingSongId = "Trending_${id}"
         val albumTitle = overrideAlbumTitle ?: album?.title ?: "Trending Single"
-        val artworkUriString = overrideCoverMedium ?: album?.coverMedium ?: ""
+        val artworkUriString = overrideCoverMedium ?: album?.coverMedium ?: album?.cover ?: ""
         val artworkUri = if (artworkUriString.isNotEmpty()) artworkUriString.toUri() else "".toUri()
         val mediaUriString = preview ?: ""
         val mediaUri = if (mediaUriString.isNotEmpty()) mediaUriString.toUri() else "".toUri()
@@ -192,6 +202,8 @@ class TrendingProvider @Inject constructor() {
             .setIsPlayable(true)
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
             .setDurationMs(duration.toLong() * 1000)
+            .setTrackNumber(trackPosition ?: 0)
+            .setRecordingYear(overrideYear ?: 0)
             .setExtras(Bundle().apply {
                 putString("navidromeID", trendingSongId)
                 putString("lyricsArtist", artist.name)
@@ -211,7 +223,7 @@ class TrendingProvider @Inject constructor() {
 
     private fun DeezerAlbum.toMediaItem(): MediaItem {
         val trendingAlbumId = "Trending_${id}"
-        val artworkUri = if (!coverMedium.isNullOrEmpty()) coverMedium.toUri() else "".toUri()
+        val artworkUri = if (!coverMedium.isNullOrEmpty()) coverMedium.toUri() else if (!cover.isNullOrEmpty()) cover.toUri() else "".toUri()
         val mediaMetadata = MediaMetadata.Builder()
             .setTitle(title)
             .setArtist(artist.name)
@@ -234,7 +246,8 @@ class TrendingProvider @Inject constructor() {
 
     private fun DeezerAlbumDetails.toMediaItem(): MediaItem {
         val trendingAlbumId = "Trending_${id}"
-        val artworkUri = if (!coverMedium.isNullOrEmpty()) coverMedium.toUri() else "".toUri()
+        val artworkUri = if (!coverMedium.isNullOrEmpty()) coverMedium.toUri() else if (!cover.isNullOrEmpty()) cover.toUri() else "".toUri()
+        val year = releaseDate?.split("-")?.firstOrNull()?.toIntOrNull() ?: 0
         val mediaMetadata = MediaMetadata.Builder()
             .setTitle(title)
             .setArtist(artist.name)
@@ -244,6 +257,8 @@ class TrendingProvider @Inject constructor() {
             .setIsBrowsable(true)
             .setIsPlayable(false)
             .setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
+            .setDurationMs((duration ?: 0).toLong() * 1000)
+            .setRecordingYear(year)
             .setExtras(Bundle().apply {
                 putString("navidromeID", trendingAlbumId)
             })
